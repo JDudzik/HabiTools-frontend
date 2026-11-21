@@ -10,3 +10,6 @@ When a quest wins the ballot, someone has to be the player who actually hosts it
 
 **Dealing with Ties and no-votes:**
 Whenever there is a tie between quest options when the ballot ends, one option is randomly picked between the highest-voted options. This includes the scenario where a ballot didn't receive any votes at all.
+
+**Anonomized voting results:**
+when a ballot is concluded the _event messages_ section will show you how many members voted, how many votes the winning quest received, and also the total percentage of party members who voted in this ballot (as "voter turnout").
