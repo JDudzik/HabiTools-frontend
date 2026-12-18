@@ -20,6 +20,7 @@ const SomethingWentWrong = (props) => {
       'API_ERROR',         'INVALID_URL',           'LOAD_FAILED',
       'ERR_NETWORK',       'UNAUTHORIZED_ACCESS',   'HCAPTCHA_VERIFICATION_FAILED',
       'DECRYPTION_FAILED', 'TOOL_ALREADY_ACTIVE',   'HABITICA_INVALID_CREDENTIALS',
+      'TOOL_EXPIRED',
     ];
 
     if (handledErrors.includes(normalizedStatus)) {
@@ -192,6 +193,25 @@ const SomethingWentWrong = (props) => {
             color="primary"
             onClick={ router.back }
           >Back to previous page</Button>
+        </>
+      )}
+
+      {derivedStatus === 'TOOL_EXPIRED' && (
+        <>
+          <h2>That Tool Has Expired</h2>
+          <p>
+            It looks like this tool expired before it could be refreshed.<br />
+            You will need to deactivate and re-activate the tool to use it again.<br />
+          </p>
+          <br />
+          {return_path && (
+            <Link href={ return_path }>
+              <Button
+                variant="contained"
+                color="primary"
+              >Back to previous page</Button>
+            </Link>
+          )}
         </>
       )}
 
