@@ -159,6 +159,9 @@ export const UsersTable = (props) => {
         key: `${ user?.id }-email`,
         element: user?.email || '-',
       }, {
+        key: `${ user?.id }-habitica-username`,
+        element: user?.habitica_user?.habitica_user_data?.username || '-',
+      }, {
         key: `${ user?.id }-name`,
         element: `${ user?.first_name || '' } ${ user?.last_name || '' }`.trim() || '-',
       }, {
@@ -209,6 +212,10 @@ export const UsersTable = (props) => {
           label: 'Email',
           key: 'email',
           width: '18rem',
+        }, {
+          label: 'Habitica Username',
+          key: 'habitica_username',
+          width: '12rem',
         }, {
           label: 'Name',
           key: 'name',
