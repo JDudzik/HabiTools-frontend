@@ -14,7 +14,14 @@ import { L, VirtualizedTableSimple, SimpleDisplay } from 'components';
 import { useApiSearchUsers } from 'lib/api/methods/adminControlsApi';
 
 
-const SEARCH_DEBOUNCE_MS = 500;
+const USER_SEARCH_CASES = [
+  {
+    getSearchValue: user => user?.email,
+  },
+  {
+    getSearchValue: user => user?.habitica_user?.habitica_user_data?.username,
+  },
+];
 
 const formatDateTime = (timestamp) => {
   if (!timestamp) { return '-'; }
@@ -53,17 +60,6 @@ export const UsersTable = (props) => {
   const { openConfirmation, handleApiError } = props;
 
   const [ searchInput, setSearchInput ] = useState('');
-  const [ debouncedSearchInput, setDebouncedSearchInput ] = useState('');
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearchInput(searchInput);
-    }, SEARCH_DEBOUNCE_MS);
-
-    return () => clearTimeout(timer);
-  }, [ searchInput ]);
-
-  const normalizedSearchInput = debouncedSearchInput?.trim();
 
   const {
     data: usersData,
@@ -71,9 +67,7 @@ export const UsersTable = (props) => {
     isFetching,
     isError,
     error,
-  } = useApiSearchUsers({
-    ...(normalizedSearchInput ? { email: normalizedSearchInput } : {}),
-  });
+  } = useApiSearchUsers();
 
   useEffect(() => {
     if (isError && handleApiError) {
@@ -92,6 +86,18 @@ export const UsersTable = (props) => {
       return bCreatedAt - aCreatedAt;
     });
   }, [ usersData ]);
+
+  const filteredUsers = useMemo(() => {
+    const normalizedSearchInput = searchInput?.trim()?.toLowerCase();
+
+    if (!normalizedSearchInput) {
+      return orderedUsers;
+    }
+
+    return orderedUsers.filter(user => USER_SEARCH_CASES.some(({ getSearchValue }) => (
+      String(getSearchValue(user) || '').toLowerCase().includes(normalizedSearchInput)
+    )));
+  }, [ orderedUsers, searchInput ]);
 
   const openUserDetailsModal = useCallback((user) => {
     const {
@@ -150,7 +156,7 @@ export const UsersTable = (props) => {
   }, [ openConfirmation ]);
 
   const rows = useMemo(() => {
-    return orderedUsers.map(user => ({
+    return filteredUsers.map(user => ({
       onClick: () => openUserDetailsModal(user),
       columns: [{
         key: `${ user?.id }-created`,
@@ -169,7 +175,7 @@ export const UsersTable = (props) => {
         element: user?.disabled_at ? 'Disabled' : 'Active',
       }],
     }));
-  }, [ orderedUsers, openUserDetailsModal ]);
+  }, [ filteredUsers, openUserDetailsModal ]);
 
   return (
     <Stack spacing={ 3 } width="100%">
@@ -186,7 +192,7 @@ export const UsersTable = (props) => {
         title={ (
           <Stack direction="row" spacing={ 1 } mb={ 1 } alignItems={{ xxs: 'flex-start', sm: 'center' }}>
             <L.h4 color="text.white" mb={ 0 }>Users</L.h4>
-            <L.p color="text.white" m={ 0 }>({ orderedUsers.length })</L.p>
+            <L.p color="text.white" m={ 0 }>({ filteredUsers.length })</L.p>
           </Stack>
         ) }
         subtitle={ (
@@ -195,8 +201,8 @@ export const UsersTable = (props) => {
               fullWidth
               color="white"
               size="small"
-              label="Search by Email"
-              placeholder="Type an email address"
+              label="Search Users"
+              placeholder="Email or Habitica username"
               value={ searchInput }
               onChange={ event => setSearchInput(event.target.value || '') }
             />
